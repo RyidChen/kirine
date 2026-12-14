@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>霧嶺 — KIRINE</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html {
+      background: #07161e;
+    }
+    body {
+      margin: 0;
+      background: #111e20;
+      color: #fffaf0;
+      font:
+        12px Arial,
+        sans-serif;
+      height: 320vh;
+    }
+    button,
+    a {
+      font: inherit;
+      letter-spacing: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      text-decoration: none;
+      cursor: pointer;
+      padding: 10px 0;
+    }
+    button:hover,
+    a:hover {
+      opacity: 0.7;
+    }
+    main,
+    nav,
+    .scene,
+    canvas,
+    .grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .scene {
+      z-index: -2;
+    }
+    canvas {
+      position: absolute;
+      width: 110%;
+      left: -5%;
+    }
+    .grain {
+      pointer-events: none;
+      opacity: 0.115;
+      mix-blend-mode: overlay;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath filter='url(%23a)' opacity='1' d='M0 0h180v180H0z'/%3E");
+    }
+    header,
+    footer,
+    .tools,
+    .brand,
+    .pages {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    header,
+    footer {
+      position: absolute;
+      left: 4%;
+      right: 4%;
+      letter-spacing: 2px;
+      font-size: 11px;
+    }
+    header {
+      top: 4%;
+      color: #172e2b;
+      z-index: 4;
+    }
+    footer {
+      bottom: 5%;
+    }
+    .brand {
+      font: bold 20px Georgia;
+      letter-spacing: 4px;
+      gap: 10px;
+    }
+    svg {
+      width: 46px;
+      height: 35px;
+    }
+    #menu {
+      width: 52px;
+      height: 52px;
+      background: #fff9eb;
+      border-radius: 50%;
+      display: grid;
+      place-content: center;
+      gap: 6px;
+    }
+    i {
+      width: 22px;
+      height: 1px;
+      background: #172e2b;
+      transition: 0.5s;
+    }
+    .open header {
+      color: #172e2b !important;
+    }
+    .open i:first-child {
+      transform: translateY(3.5px) rotate(45deg);
+    }
+    .open i:last-child {
+      transform: translateY(-3.5px) rotate(-45deg);
+    }
+    article {
+      position: absolute;
+      top: 49%;
+      width: 100%;
+      transform: translateY(-50%);
+      text-align: center;
+      text-shadow: 0 2px 30px #1b292446;
+      pointer-events: none;
+    }
+    h1 {
+      font:
+        normal clamp(68px, 13vw, 250px)/1 Georgia,
+        "Times New Roman",
+        serif;
+      letter-spacing: -0.035em;
+      margin: 0.09em 0 0.16em;
+      padding-right: 0.06em;
+    }
+    h2 {
+      font:
+        normal 19px Georgia,
+        serif;
+      letter-spacing: 0.6em;
+      margin: 0;
+      padding-left: 0.6em;
+    }
+    p {
+      font: 14px/2 serif;
+      letter-spacing: 0.34em;
+      margin: 0;
+    }
+    .enter {
+      animation: enter 1.15s both;
+    }
+    @keyframes enter {
+      from {
+        opacity: 0;
+        translate: 0 36px;
+        filter: blur(10px);
+      }
+    }
+    .pages {
+      gap: 12px;
+    }
+    .pages button {
+      opacity: 0.55;
+    }
+    .pages .current {
+      opacity: 1;
+    }
+    .line {
+      width: 7vw;
+      height: 1px;
+      background: #ffffff60;
+      position: relative;
+    }
+    .line:after {
+      content: "";
+      position: absolute;
+      width: var(--w, 0%);
+      height: 1px;
+      background: white;
+    }
+    #scroll {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 3px;
+    }
+    #scroll:after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      height: 6vh;
+      width: 1px;
+      background: white;
+      animation: flow 2s infinite;
+    }
+    @keyframes flow {
+      0% {
+        clip-path: inset(0 0 100%);
+      }
+      100% {
+        clip-path: inset(100% 0 0);
+      }
+    }
+    nav {
+      z-index: 3;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      background: #eee9da;
+      color: #172e2b;
+      clip-path: inset(0 0 100%);
+      visibility: hidden;
+      transition:
+        clip-path 0.75s cubic-bezier(0.65, 0, 0.2, 1),
+        visibility 0.75s;
+    }
+    .open nav {
+      clip-path: inset(0);
+      visibility: visible;
+    }
+    nav button {
+      font: clamp(44px, 7vw, 120px) Georgia;
+      letter-spacing: -0.05em;
+    }
+    nav small {
+      font: 14px serif;
+      letter-spacing: 4px;
+      vertical-align: middle;
+      margin-left: 24px;
+    }
+    @media (max-width: 650px) {
+      h1 {
+        font-size: 19vw;
+      }
+      p {
+        font-size: 12px;
+        letter-spacing: 0.22em;
+      }
+      header,
+      footer {
+        left: 6%;
+        right: 6%;
+        font-size: 10px;
+      }
+      .brand {
+        font-size: 15px;
+      }
+      .tools {
+        gap: 10px;
+      }
+      #menu {
+        width: 42px;
+        height: 42px;
+      }
+      svg {
+        width: 34px;
+      }
+      #scroll {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
+      #motion {
+        position: absolute;
+        right: 0;
+        bottom: 50px;
+      }
+      h2 {
+        font-size: 16px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      :after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+  <main>
+    <div class="scene"></div>
+    <div class="grain"></div>
+    <header>
+      <a class="brand" href="#start"
+        ><svg
+          viewBox="0 0 60 40"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M1 33L20 9 39 33H1M10 33L20 20 30 33M27 18L36 6 58 33H39M31 23L36 17 48 33"
+          /></svg
+        >KIRINE</a
+      >
+      <div class="tools">
+        <button id="sound" aria-pressed="true">▥　SOUND ON</button
+        ><button id="menu" aria-label="章節選單" aria-expanded="false">
+          <i></i><i></i>
+        </button>
+      </div>
+    </header>
+    <nav></nav>
+    <article aria-live="polite"></article>
+    <footer>
+      <div class="pages">
+        <button>01</button>
+        <div class="line"></div>
+        <button>02</button><button>03</button>
+      </div>
+      <button id="scroll">SCROLL</button><button id="motion"></button>
+    </footer>
+  </main>
+  <script src="forest.js"></script>
+</html>
